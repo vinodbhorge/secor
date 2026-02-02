@@ -9,6 +9,7 @@ env:
     RUN_BLACKDUCK: "true"
     RUN_TLCLISCAN: "true"
     CX_TEAM: "Acc-IPReady"
+    MAVEN_OPTS: "-Dmaven.repo.local=/root/.m2/repository"
   secrets-manager:
     CHECKMARX_SERVER: "lms-scans-secrets:CHECKMARX_SERVER"
     CHECKMARX_USER: "lms-scans-secrets:CHECKMARX_USER"
@@ -63,7 +64,7 @@ phases:
         fi
   pre_build:
     commands:
-     mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1
+      - mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1
       - echo "No gradle build. Skipping unit tests."
       - PR_NUMBER=$(echo $CODEBUILD_SOURCE_VERSION | sed 's/pr\///')
       - |
@@ -104,3 +105,7 @@ phases:
     commands:
 
       - bash /tmp/lms-cicd-scripts/utility/script/pr-scans-results-comment.sh
+
+cache:
+  paths:
+    - /root/.m2/**/*
