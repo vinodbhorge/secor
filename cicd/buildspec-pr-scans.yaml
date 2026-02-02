@@ -9,6 +9,7 @@ env:
     RUN_BLACKDUCK: "true"
     RUN_TLCLISCAN: "true"
     CX_TEAM: "Acc-IPReady"
+    MAVEN_OPTS: "-Dmaven.repo.local=$HOME/.m2/repository"
   secrets-manager:
     CHECKMARX_SERVER: "lms-scans-secrets:CHECKMARX_SERVER"
     CHECKMARX_USER: "lms-scans-secrets:CHECKMARX_USER"
@@ -104,3 +105,7 @@ phases:
     commands:
 
       - bash /tmp/lms-cicd-scripts/utility/script/pr-scans-results-comment.sh
+
+cache:
+  paths:
+    - '$HOME/.m2/**/*'
