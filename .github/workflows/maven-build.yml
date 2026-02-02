@@ -14,6 +14,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     
+    env:
+      CLOUD_STORE_GROUP_ID: org.sunbird
+      CLOUD_STORE_ARTIFACT_ID: cloud-store-sdk_2.13
+      CLOUD_STORE_VERSION: 1.4.8.1
+    
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -26,7 +31,7 @@ jobs:
         cache: 'maven'
     
     - name: Build with Maven
-      run: mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1
+      run: mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=${{ env.CLOUD_STORE_GROUP_ID }} -DCLOUD_STORE_ARTIFACT_ID=${{ env.CLOUD_STORE_ARTIFACT_ID }} -DCLOUD_STORE_VERSION=${{ env.CLOUD_STORE_VERSION }}
     
     - name: Run tests
-      run: mvn test -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1
+      run: mvn test -DCLOUD_STORE_GROUP_ID=${{ env.CLOUD_STORE_GROUP_ID }} -DCLOUD_STORE_ARTIFACT_ID=${{ env.CLOUD_STORE_ARTIFACT_ID }} -DCLOUD_STORE_VERSION=${{ env.CLOUD_STORE_VERSION }}
