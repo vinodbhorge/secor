@@ -35,6 +35,13 @@ jobs:
 
       - name: Run the build
         env:
+          # Optimize JVM for faster build times in CI/CD (short-lived processes)
+          # -XX:TieredStopAtLevel=1: Disables C2 JIT for faster startup (acceptable for short-lived builds)
           MAVEN_OPTS: "-Xmx2048m -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
         run: |
+          # Performance optimizations:
+          # -T 2C: Use 2 threads per CPU core for parallel builds
+          # -Dmaven.artifact.threads=8: Download dependencies in parallel (requires Maven 3.9.0+)
+          # --batch-mode: Reduce console output
+          # --no-transfer-progress: Disable transfer progress to reduce log verbosity
           mvn clean install -DskipTests -T 2C -Dmaven.artifact.threads=8 --batch-mode --no-transfer-progress
