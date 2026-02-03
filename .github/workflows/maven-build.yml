@@ -34,5 +34,7 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Run the build
+        env:
+          MAVEN_OPTS: "-Xmx2048m -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
         run: |
-          mvn clean install -DskipTests
+          mvn clean install -DskipTests -T 2C -Dmaven.artifact.threads=8 --batch-mode --no-transfer-progress
