@@ -9,7 +9,9 @@ env:
     RUN_BLACKDUCK: "true"
     RUN_TLCLISCAN: "true"
     CX_TEAM: "Acc-IPReady"
-    MAVEN_OPTS: "-Dmaven.repo.local=/root/.m2/repository"
+    # Optimize JVM for faster build times in CI/CD (short-lived processes)
+    # -XX:TieredStopAtLevel=1: Disables C2 JIT for faster startup (acceptable for short-lived builds)
+    MAVEN_OPTS: "-Dmaven.repo.local=/root/.m2/repository -Xmx2048m -XX:+TieredCompilation -XX:TieredStopAtLevel=1"
   secrets-manager:
     CHECKMARX_SERVER: "lms-scans-secrets:CHECKMARX_SERVER"
     CHECKMARX_USER: "lms-scans-secrets:CHECKMARX_USER"
@@ -64,7 +66,13 @@ phases:
         fi
   pre_build:
     commands:
-      - mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1
+      # Performance optimizations:
+      # -T 2C: Use 2 threads per CPU core for parallel builds
+      # -Dmaven.artifact.threads=15: Download dependencies in parallel (requires Maven 3.9.0+)
+      # -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn: Reduce transfer log noise
+      # --batch-mode: Reduce console output
+      # --no-transfer-progress: Disable transfer progress to reduce log verbosity
+      - mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1 -T 2C -Dmaven.artifact.threads=15 -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn --batch-mode --no-transfer-progress
       - echo "No gradle build. Skipping unit tests."
       - PR_NUMBER=$(echo $CODEBUILD_SOURCE_VERSION | sed 's/pr\///')
       - |
