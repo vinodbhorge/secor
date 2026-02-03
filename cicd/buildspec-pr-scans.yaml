@@ -68,10 +68,11 @@ phases:
     commands:
       # Performance optimizations:
       # -T 2C: Use 2 threads per CPU core for parallel builds
-      # -Dmaven.artifact.threads=8: Download dependencies in parallel (requires Maven 3.9.0+)
+      # -Dmaven.artifact.threads=15: Download dependencies in parallel (requires Maven 3.9.0+)
+      # -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn: Reduce transfer log noise
       # --batch-mode: Reduce console output
       # --no-transfer-progress: Disable transfer progress to reduce log verbosity
-      - mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1 -T 2C -Dmaven.artifact.threads=8 --batch-mode --no-transfer-progress
+      - mvn clean install -DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1 -T 2C -Dmaven.artifact.threads=15 -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn --batch-mode --no-transfer-progress
       - echo "No gradle build. Skipping unit tests."
       - PR_NUMBER=$(echo $CODEBUILD_SOURCE_VERSION | sed 's/pr\///')
       - |
