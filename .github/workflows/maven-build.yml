@@ -175,6 +175,9 @@ jobs:
   resolve-test-deps:
     needs: [pre-check, resolve-compile-deps]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -215,6 +218,9 @@ jobs:
   resolve-plugin-deps:
     needs: [pre-check, resolve-test-deps]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -255,6 +261,9 @@ jobs:
   resolve-dependencies:
     needs: [pre-check, resolve-plugin-deps]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
