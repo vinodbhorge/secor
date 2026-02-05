@@ -127,8 +127,9 @@ jobs:
           path: ~/.m2/repository
           key: ${{ needs.pre-check.outputs.cache-key }}-${{ matrix.dependency-group.name }}
 
-  # Stage 2: Resolve all project dependencies
-  resolve-dependencies:
+  # Stage 2: Resolve all project dependencies (split into sub-stages for better caching)
+  # Stage 2.1: Resolve compile dependencies
+  resolve-compile-deps:
     needs: [pre-check, download-dependencies]
     runs-on: ubuntu-latest
     steps:
@@ -145,22 +146,58 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.m2/repository
-          key: ${{ needs.pre-check.outputs.cache-key }}
+          key: ${{ needs.pre-check.outputs.cache-key }}-compile-deps
           restore-keys: |
             ${{ needs.pre-check.outputs.cache-key }}-hadoop
             ${{ needs.pre-check.outputs.cache-key }}-aws-cloud
             ${{ needs.pre-check.outputs.cache-key }}-kafka
             ${{ needs.pre-check.outputs.cache-key }}-data-formats
             ${{ needs.pre-check.outputs.cache-key }}-utilities
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-compile-deps
             ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-
             ${{ runner.os }}-maven-
 
-      - name: Resolve all project dependencies
+      - name: Resolve all compile dependencies
         run: |
           echo "Resolving all compile dependencies..."
           mvn dependency:resolve \
             -Dmaven.artifact.threads=15 \
             --batch-mode
+
+      - name: Save cache after compile dependencies
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-compile-deps
+
+  # Stage 2.2: Resolve test dependencies
+  resolve-test-deps:
+    needs: [pre-check, resolve-compile-deps]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Restore Maven cache from compile dependencies
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-test-deps
+          restore-keys: |
+            ${{ needs.pre-check.outputs.cache-key }}-compile-deps
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-test-deps
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-compile-deps
+            ${{ runner.os }}-maven-
 
       - name: Resolve test dependencies
         run: |
@@ -170,12 +207,85 @@ jobs:
             -Dmaven.artifact.threads=15 \
             --batch-mode
 
+      - name: Save cache after test dependencies
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-test-deps
+
+  # Stage 2.3: Resolve plugin dependencies  
+  resolve-plugin-deps:
+    needs: [pre-check, resolve-test-deps]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Restore Maven cache from test dependencies
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-plugin-deps
+          restore-keys: |
+            ${{ needs.pre-check.outputs.cache-key }}-test-deps
+            ${{ needs.pre-check.outputs.cache-key }}-compile-deps
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-plugin-deps
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-test-deps
+            ${{ runner.os }}-maven-
+
       - name: Resolve plugin dependencies
         run: |
           echo "Resolving plugin dependencies..."
           mvn dependency:resolve-plugins \
             -Dmaven.artifact.threads=15 \
             --batch-mode
+
+      - name: Save cache after plugin dependencies
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-plugin-deps
+
+  # Stage 2.4: Generate dependency tree and consolidate
+  resolve-dependencies:
+    needs: [pre-check, resolve-plugin-deps]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Restore Maven cache from plugin dependencies
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-resolved
+          restore-keys: |
+            ${{ needs.pre-check.outputs.cache-key }}-plugin-deps
+            ${{ needs.pre-check.outputs.cache-key }}-test-deps
+            ${{ needs.pre-check.outputs.cache-key }}-compile-deps
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-resolved
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}-
+            ${{ runner.os }}-maven-
 
       - name: Generate dependency tree
         run: |
