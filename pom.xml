@@ -83,6 +83,17 @@
     </dependencyManagement>
 
     <repositories>
+        <!-- Maven Central (fastest) should be first -->
+        <repository>
+            <id>central</id>
+            <name>Maven Repository Switchboard</name>
+            <layout>default</layout>
+            <url>https://repo1.maven.org/maven2/</url>
+        </repository>
+        <repository>
+            <id>confluent</id>
+            <url>https://packages.confluent.io/maven/</url>
+        </repository>
         <repository>
             <id>central</id>
             <name>Maven Repository Switchboard</name>
@@ -104,6 +115,12 @@
     </repositories>
 
     <pluginRepositories>
+        <!-- Maven Central (fastest) should be first for plugins too -->
+        <pluginRepository>
+            <id>central</id>
+            <name>Maven Repository Switchboard</name>
+            <url>https://repo1.maven.org/maven2/</url>
+        </pluginRepository>
         <pluginRepository>
             <id>central</id>
             <url>https://repo1.maven.org/maven2/</url>
