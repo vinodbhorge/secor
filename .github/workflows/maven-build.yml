@@ -162,6 +162,13 @@ jobs:
             -Dmaven.artifact.threads=15 \
             --batch-mode
 
+      - name: Save cache after compile dependencies
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-compile-deps
+
       - name: Resolve test dependencies
         run: |
           echo "Resolving test dependencies..."
@@ -170,12 +177,26 @@ jobs:
             -Dmaven.artifact.threads=15 \
             --batch-mode
 
+      - name: Save cache after test dependencies
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-test-deps
+
       - name: Resolve plugin dependencies
         run: |
           echo "Resolving plugin dependencies..."
           mvn dependency:resolve-plugins \
             -Dmaven.artifact.threads=15 \
             --batch-mode
+
+      - name: Save cache after plugin dependencies
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.m2/repository
+          key: ${{ needs.pre-check.outputs.cache-key }}-plugin-deps
 
       - name: Generate dependency tree
         run: |
