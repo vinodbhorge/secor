@@ -2,9 +2,12 @@ name: Build and Test
 
 on:
   push:
-    branches: [ main, master, develop, build-automation ]
+    branches: [ main, master, develop ]
+    tags:
+    - '*'
   pull_request:
-    branches: [ main, master, develop, build-automation ]
+    types: [ opened, synchronize, reopened ]
+  
   workflow_dispatch:
 
 jobs:
@@ -44,7 +47,7 @@ jobs:
       if: success()
       run: |
         echo "DOCKER_IMAGE_NAME=$(echo ghcr.io/${{ github.repository }} | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
-        echo "DOCKER_IMAGE_TAG=$(echo "${{ github.ref_name }}_$(echo $GITHUB_SHA | cut -c1-7)" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+        echo "DOCKER_IMAGE_TAG=$(echo "${{ github.ref_name }}_$(echo $GITHUB_SHA | cut -c1-7)" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')" >> $GITHUB_ENV
         
     - name: Build Docker Image
       if: success()
@@ -53,4 +56,3 @@ jobs:
     - name: Tag Docker Image
       if: success()
       run: docker tag ${{ env.DOCKER_IMAGE_NAME }}:${{ env.DOCKER_IMAGE_TAG }} ${{ env.DOCKER_IMAGE_NAME }}:latest
-      
