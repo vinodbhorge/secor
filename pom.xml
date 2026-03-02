@@ -239,7 +239,7 @@
                 <artifactId>woodstox-core</artifactId>
                 <version>7.1.0</version>
             </dependency>
-            <!-- MEDIUM: Force newer Jettison to fix Jettison 1.1 HIGH vulnerability -->
+            <!-- HIGH: Force newer Jettison to fix Jettison 1.1 vulnerability (reported as HIGH in Black Duck) -->
             <dependency>
                 <groupId>org.codehaus.jettison</groupId>
                 <artifactId>jettison</artifactId>
@@ -489,7 +489,7 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- HIGH: Upgraded libthrift from 0.12.0 to 0.21.0 to fix Apache Thrift MEDIUM vulnerability -->
+        <!-- MEDIUM: Upgraded libthrift from 0.12.0 to 0.21.0 to fix Apache Thrift MEDIUM vulnerability -->
         <dependency>
             <groupId>org.apache.thrift</groupId>
             <artifactId>libthrift</artifactId>
