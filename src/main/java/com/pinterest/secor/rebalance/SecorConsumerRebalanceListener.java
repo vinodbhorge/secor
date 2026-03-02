@@ -3,10 +3,12 @@ package com.pinterest.secor.rebalance;
 import com.pinterest.secor.util.StatsUtil;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -64,7 +66,10 @@ public class SecorConsumerRebalanceListener implements ConsumerRebalanceListener
         Map<TopicPartition, Long> committedOffsets = new HashMap<>();
         for (TopicPartition topicPartition : assignment) {
             try {
-                long committedOffset = mKafkaConsumer.committed(topicPartition) != null ? mKafkaConsumer.committed(topicPartition).offset() : -1;
+                Map<TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata> committed = 
+                    mKafkaConsumer.committed(Collections.singleton(topicPartition), Duration.ofSeconds(30));
+                long committedOffset = committed != null && committed.get(topicPartition) != null ? 
+                    committed.get(topicPartition).offset() : -1;
                 committedOffsets.put(topicPartition, committedOffset);
             } catch (Exception e) {
                 LOG.trace("Unable to fetch committed offsets from kafka", e);

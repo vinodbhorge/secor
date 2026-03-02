@@ -21,10 +21,12 @@ package com.pinterest.secor.common;
 import com.pinterest.secor.message.Message;
 import com.pinterest.secor.message.MessageHeader;
 import org.apache.kafka.clients.admin.AdminClient;
+import org.apache.kafka.clients.admin.DescribeTopicsResult;
 import org.apache.kafka.clients.admin.KafkaAdminClient;
 import org.apache.kafka.clients.admin.TopicDescription;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.thrift.TException;
@@ -74,7 +76,10 @@ public class SecorKafkaClient implements KafkaClient {
     public Message getCommittedMessage(TopicPartition topicPartition) throws Exception {
         org.apache.kafka.common.TopicPartition kafkaTopicPartition = new org.apache.kafka.common.TopicPartition(topicPartition.getTopic(), topicPartition.getPartition());
         mKafkaConsumer.assign(Collections.singleton(kafkaTopicPartition));
-        long committedOffset = mKafkaConsumer.committed(kafkaTopicPartition).offset();
+        Map<org.apache.kafka.common.TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata> committed = 
+            mKafkaConsumer.committed(Collections.singleton(kafkaTopicPartition), Duration.ofSeconds(30));
+        long committedOffset = committed != null && committed.get(kafkaTopicPartition) != null ? 
+            committed.get(kafkaTopicPartition).offset() : 0;
         mKafkaConsumer.seek(kafkaTopicPartition, committedOffset - 1);
         return readSingleMessage(mKafkaConsumer);
     }
