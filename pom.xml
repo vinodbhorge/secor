@@ -53,7 +53,7 @@
         <hadoop.version>3.3.6</hadoop.version>
         <avro.version>1.11.4</avro.version>
         <slf4j.version>1.7.36</slf4j.version>
-        <parquet.version>1.15.0</parquet.version>
+        <parquet.version>1.15.2</parquet.version>
         <json-smart.version>2.5.1</json-smart.version>
         <aircompressor.version>0.27</aircompressor.version>
         <!-- Security: pinned transitive dependency versions -->
@@ -308,11 +308,68 @@
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>1.78.1</version>
             </dependency>
-            <!-- Pin hive-storage-api to match orc-core 1.9.4 requirement -->
+            <!-- Pin hive-storage-api to match orc-core 1.9.6 requirement -->
             <dependency>
                 <groupId>org.apache.hive</groupId>
                 <artifactId>hive-storage-api</artifactId>
                 <version>2.8.1</version>
+            </dependency>
+            <!-- Security: Force orc-core to safe version, exclude older transitive versions -->
+            <dependency>
+                <groupId>org.apache.orc</groupId>
+                <artifactId>orc-core</artifactId>
+                <version>1.9.6</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.orc</groupId>
+                <artifactId>orc-shims</artifactId>
+                <version>1.9.6</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.orc</groupId>
+                <artifactId>orc-tools</artifactId>
+                <version>1.9.6</version>
+            </dependency>
+            <!-- Security: Force all parquet artifacts to safe version 1.15.2 (CRITICAL CVE-2025-30065 in 1.15.0/1.15.1) -->
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-avro</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-common</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-encoding</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-column</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-hadoop</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-protobuf</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-thrift</artifactId>
+                <version>${parquet.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.parquet</groupId>
+                <artifactId>parquet-format-structures</artifactId>
+                <version>${parquet.version}</version>
             </dependency>
             <!-- Security: commons-lang3 safe version (MEDIUM CVE on 3.12.0) -->
             <dependency>
@@ -714,9 +771,9 @@
         <dependency>
             <groupId>org.apache.orc</groupId>
             <artifactId>orc-core</artifactId>
-            <version>1.9.4</version>
+            <version>1.9.6</version>
         </dependency>
-        <!-- Required by orc-core 1.9.4: Hive vector classes no longer bundled in orc-core jar -->
+        <!-- Required by orc-core 1.9.6: Hive vector classes no longer bundled in orc-core jar -->
         <dependency>
             <groupId>org.apache.hive</groupId>
             <artifactId>hive-storage-api</artifactId>
