@@ -419,6 +419,18 @@
                 <artifactId>commons-lang</artifactId>
                 <version>2.6</version>
             </dependency>
+            <!-- Security: Pin msgpack-core to 0.9.11 (fixes BDSA-2026-0108 DoS in 0.8.x) -->
+            <dependency>
+                <groupId>org.msgpack</groupId>
+                <artifactId>msgpack-core</artifactId>
+                <version>0.9.11</version>
+            </dependency>
+            <!-- Security: Pin lz4-java to 1.8.1 (fixes BDSA-2025-48498 CVSS 7.4 in 1.8.0) -->
+            <dependency>
+                <groupId>org.lz4</groupId>
+                <artifactId>lz4-java</artifactId>
+                <version>1.8.1</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -790,7 +802,7 @@
         <dependency>
             <groupId>org.msgpack</groupId>
             <artifactId>jackson-dataformat-msgpack</artifactId>
-            <version>0.8.20</version>
+            <version>0.9.11</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>
