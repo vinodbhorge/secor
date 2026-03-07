@@ -46,7 +46,7 @@
         <encoding>UTF-8</encoding>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <kafka.clients.version>4.0.0</kafka.clients.version>
-        <log4j2.version>2.24.3</log4j2.version>
+        <log4j2.version>2.25.3</log4j2.version>
         <commons-configuration2.version>2.10.1</commons-configuration2.version>
         <jackson.version>2.18.2</jackson.version>
         <jackson-databind.version>2.18.2</jackson-databind.version>
@@ -576,6 +576,15 @@
                     <groupId>commons-beanutils</groupId>
                     <artifactId>commons-beanutils</artifactId>
                 </exclusion>
+                <!-- Security: Exclude logback (MEDIUM CVE); app uses log4j2 as SLF4J binding -->
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -846,6 +855,39 @@
                 <exclusion>
                     <groupId>io.netty</groupId>
                     <artifactId>netty</artifactId>
+                </exclusion>
+                <!-- Security: Exclude dnsjava 2.x (HIGH CVE) pulled via hadoop-common:test-jar -->
+                <exclusion>
+                    <groupId>dnsjava</groupId>
+                    <artifactId>dnsjava</artifactId>
+                </exclusion>
+                <!-- Security: Exclude commons-beanutils 1.9.4 (HIGH CVE) from test-jar chain -->
+                <exclusion>
+                    <groupId>commons-beanutils</groupId>
+                    <artifactId>commons-beanutils</artifactId>
+                </exclusion>
+                <!-- Security: Exclude json-io 2.5.1 (HIGH CVE) from yarn test-jar chain -->
+                <exclusion>
+                    <groupId>com.cedarsoftware</groupId>
+                    <artifactId>json-io</artifactId>
+                </exclusion>
+                <!-- Security: Exclude Bouncy Castle 1.70/1.68 (MEDIUM CVE) from yarn-web-proxy -->
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk15on</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcpkix-jdk15on</artifactId>
+                </exclusion>
+                <!-- Security: Exclude logback (MEDIUM CVE); app uses log4j2 as SLF4J binding -->
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
