@@ -156,6 +156,13 @@ phases:
           export RELEASE_NAME
           export DETECTOR_SEARCH_DEPTH=0
           export DETECT_MAVEN_BUILD_COMMAND="-DskipTests -DCLOUD_STORE_GROUP_ID=org.sunbird -DCLOUD_STORE_ARTIFACT_ID=cloud-store-sdk_2.13 -DCLOUD_STORE_VERSION=1.4.8.1"
+          # Use only the Maven package detector; skip the Signature Scanner.
+          # The Signature Scanner causes false positives by fingerprinting JS libraries
+          # (Bootstrap, jQuery, jQuery UI, DataTables) embedded as web resources inside
+          # Hadoop JARs, Cloudera CDH metadata, and shaded dependencies inside kafka-clients.
+          # All legitimate Java dependencies are fully covered by the Maven DETECTOR.
+          # See .blackduck/detect.properties for the persistent project-level configuration.
+          export DETECT_TOOLS=DETECTOR
           bash /tmp/lms-cicd-scripts/utility/script/blackduck-scan.sh
         else
           echo "...........* SKIPPING BLACKDUCK SCAN *..........."
