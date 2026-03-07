@@ -46,26 +46,26 @@
         <encoding>UTF-8</encoding>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <kafka.clients.version>4.0.0</kafka.clients.version>
-        <log4j2.version>2.24.1</log4j2.version>
+        <log4j2.version>2.24.3</log4j2.version>
         <commons-configuration2.version>2.10.1</commons-configuration2.version>
         <jackson.version>2.18.2</jackson.version>
         <jackson-databind.version>2.18.2</jackson-databind.version>
         <hadoop.version>3.3.6</hadoop.version>
-        <avro.version>1.11.4</avro.version>
+        <avro.version>1.12.0</avro.version>
         <slf4j.version>1.7.36</slf4j.version>
         <parquet.version>1.15.2</parquet.version>
-        <json-smart.version>2.5.1</json-smart.version>
+        <json-smart.version>2.5.2</json-smart.version>
         <aircompressor.version>0.27</aircompressor.version>
         <!-- Security: pinned transitive dependency versions -->
-        <netty.version>4.1.118.Final</netty.version>
+        <netty.version>4.2.8.Final</netty.version>
         <commons-text.version>1.12.0</commons-text.version>
         <snappy-java.version>1.1.10.7</snappy-java.version>
         <commons-compress.version>1.27.1</commons-compress.version>
         <protobuf.version>3.25.5</protobuf.version>
         <guava.version>33.3.1-jre</guava.version>
-        <zookeeper.version>3.7.2</zookeeper.version>
+        <zookeeper.version>3.8.4</zookeeper.version>
         <woodstox-core.version>6.7.0</woodstox-core.version>
-        <jetty.version>9.4.56.v20240826</jetty.version>
+        <jetty.version>9.4.57.v20241219</jetty.version>
 
         <!-- Whether we will using legazy old consumer kafka-legacy or new consumer kafka-4.0.0 -->
         <!-- Name of the directory below src/main/config that contains kafka-version-specific settings -->
@@ -208,7 +208,7 @@
                 <version>1.2.17</version>
                 <scope>provided</scope>
             </dependency>
-            <!-- Security: ZooKeeper safe version (MEDIUM CVE) - compatible with Curator 5.2.0 -->
+            <!-- Security: ZooKeeper safe version (MEDIUM CVE) - Curator 5.5.0+ required for ZooKeeper 3.8.x compatibility -->
             <dependency>
                 <groupId>org.apache.zookeeper</groupId>
                 <artifactId>zookeeper</artifactId>
@@ -261,7 +261,43 @@
                 <artifactId>jetty-webapp</artifactId>
                 <version>${jetty.version}</version>
             </dependency>
-            <!-- Security: Lock commons-beanutils to prevent older vulnerable versions -->
+            <!-- Security: Pin Jetty WebSocket modules to safe version (HIGH CVE in 9.4.51) -->
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>websocket-client</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>websocket-common</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>websocket-api</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>websocket-server</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>websocket-servlet</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>javax-websocket-server-impl</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.websocket</groupId>
+                <artifactId>javax-websocket-client-impl</artifactId>
+                <version>${jetty.version}</version>
+            </dependency>
+            <!-- Security: Lock commons-beanutils to prevent older vulnerable versions (2.0.0 requires Java 11, pinned for transitive override) -->
             <dependency>
                 <groupId>commons-beanutils</groupId>
                 <artifactId>commons-beanutils</artifactId>
@@ -687,12 +723,12 @@
         <dependency>
             <groupId>org.apache.curator</groupId>
             <artifactId>curator-client</artifactId>
-            <version>5.2.0</version>
+            <version>5.5.0</version>
         </dependency>
         <dependency>
             <groupId>org.apache.curator</groupId>
             <artifactId>curator-framework</artifactId>
-            <version>5.2.0</version>
+            <version>5.5.0</version>
         </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
@@ -805,6 +841,13 @@
             <artifactId>hadoop-minicluster</artifactId>
             <version>${hadoop.version}</version>
             <scope>test</scope>
+            <exclusions>
+                <!-- Security: Exclude Netty 3.x (HIGH CVE, no safe upgrade exists for 3.x line) -->
+                <exclusion>
+                    <groupId>io.netty</groupId>
+                    <artifactId>netty</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 
