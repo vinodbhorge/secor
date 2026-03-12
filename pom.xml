@@ -66,6 +66,14 @@
         <zookeeper.version>3.8.4</zookeeper.version>
         <woodstox-core.version>6.7.0</woodstox-core.version>
         <jetty.version>9.4.57.v20241219</jetty.version>
+        <!-- Security: transitive dependency version overrides for Black Duck MEDIUM findings -->
+        <junit.version>4.13.2</junit.version>
+        <powermock.version>2.0.9</powermock.version>
+        <commons-io.version>2.17.0</commons-io.version>
+        <kotlin.version>1.9.25</kotlin.version>
+        <nimbus-jose-jwt.version>9.37.3</nimbus-jose-jwt.version>
+        <okio.version>3.9.0</okio.version>
+        <scala.version>2.11.12</scala.version>
 
         <!-- Whether we will using legazy old consumer kafka-legacy or new consumer kafka-4.0.0 -->
         <!-- Name of the directory below src/main/config that contains kafka-version-specific settings -->
@@ -431,6 +439,57 @@
                 <artifactId>lz4-java</artifactId>
                 <version>1.8.1</version>
             </dependency>
+            <!-- Security: Pin at.yawk.lz4:lz4-java (pulled by kafka-clients:4.0.0) to same known-good version -->
+            <dependency>
+                <groupId>at.yawk.lz4</groupId>
+                <artifactId>lz4-java</artifactId>
+                <version>1.8.1</version>
+            </dependency>
+            <!-- Security: Force JUnit to safe version (MEDIUM CVE); PowerMock 2.x declares junit:4.12 transitively.
+                 This BOM entry ensures Maven mediation resolves to 4.13.2 across all transitive paths. -->
+            <dependency>
+                <groupId>junit</groupId>
+                <artifactId>junit</artifactId>
+                <version>${junit.version}</version>
+            </dependency>
+            <!-- Security: Override hadoop-common transitive commons-io:2.8.0 (MEDIUM CVE) to safe version -->
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${commons-io.version}</version>
+            </dependency>
+            <!-- Security: Override okhttp3:4.9.3 transitive kotlin-stdlib:1.4.10 (MEDIUM CVE) to latest LTS.
+                 kotlin-stdlib 1.9.x is backward-compatible at runtime with code compiled against 1.4.x. -->
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-stdlib</artifactId>
+                <version>${kotlin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-stdlib-common</artifactId>
+                <version>${kotlin.version}</version>
+            </dependency>
+            <!-- Security: Override hadoop-auth transitive nimbus-jose-jwt:9.8.1 (MEDIUM CVE) to safe version -->
+            <dependency>
+                <groupId>com.nimbusds</groupId>
+                <artifactId>nimbus-jose-jwt</artifactId>
+                <version>${nimbus-jose-jwt.version}</version>
+            </dependency>
+            <!-- Security: Override okhttp3:4.9.3 transitive okio:2.8.0 (MEDIUM CVE) to safe version.
+                 okio 3.x is backward-compatible on JVM with code compiled against okio 2.x. -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio</artifactId>
+                <version>${okio.version}</version>
+            </dependency>
+            <!-- Security: Override old scala-library:2.11.8 (MEDIUM CVE) pulled by build-docker-image profile
+                 (ostrich_2.11, kafka_2.11) to the last 2.11.x patch release. Binary-compatible with 2.11 artifacts. -->
+            <dependency>
+                <groupId>org.scala-lang</groupId>
+                <artifactId>scala-library</artifactId>
+                <version>${scala.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -792,12 +851,28 @@
         <dependency>
             <groupId>org.powermock</groupId>
             <artifactId>powermock-api-mockito2</artifactId>
-            <version>2.0.7</version>
+            <version>${powermock.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <!-- Security: Exclude junit:4.12 declared by PowerMock; junit:4.13.2 is enforced via dependencyManagement -->
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.powermock</groupId>
             <artifactId>powermock-module-junit4</artifactId>
-            <version>2.0.7</version>
+            <version>${powermock.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <!-- Security: Exclude junit:4.12 declared by PowerMock; junit:4.13.2 is enforced via dependencyManagement -->
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.msgpack</groupId>
