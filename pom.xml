@@ -65,7 +65,12 @@
         <commons-compress.version>1.27.1</commons-compress.version>
         <protobuf.version>3.25.5</protobuf.version>
         <guava.version>33.3.1-jre</guava.version>
-        <zookeeper.version>3.8.4</zookeeper.version>
+        <!-- Security: Upgraded 3.8.4 → 3.8.6 to fix CVE-2026-24308 (HIGH - sensitive info
+             disclosure via INFO-level logging of client config values) and CVE-2026-24281
+             (HIGH - hostname verification bypass via reverse-DNS fallback in ZKTrustManager).
+             Both CVEs affect 3.8.0-3.8.5; fixed in 3.8.6 (released 2026-01-28).
+             Curator 5.5.0+ required for ZooKeeper 3.8.x compatibility. -->
+        <zookeeper.version>3.8.6</zookeeper.version>
         <woodstox-core.version>6.7.0</woodstox-core.version>
         <jetty.version>9.4.57.v20241219</jetty.version>
         <!-- Security: transitive dependency version overrides for Black Duck MEDIUM findings -->
@@ -218,7 +223,7 @@
                 <version>1.2.17</version>
                 <scope>provided</scope>
             </dependency>
-            <!-- Security: ZooKeeper safe version (MEDIUM CVE) - Curator 5.5.0+ required for ZooKeeper 3.8.x compatibility -->
+            <!-- Security: ZooKeeper pinned to safe version - Curator 5.5.0+ required for ZooKeeper 3.8.x compatibility -->
             <dependency>
                 <groupId>org.apache.zookeeper</groupId>
                 <artifactId>zookeeper</artifactId>
