@@ -50,7 +50,9 @@
         <commons-configuration2.version>2.10.1</commons-configuration2.version>
         <jackson.version>2.18.2</jackson.version>
         <jackson-databind.version>2.18.2</jackson-databind.version>
-        <hadoop.version>3.3.6</hadoop.version>
+        <!-- Security: Upgraded 3.3.6 → 3.4.3 to fix CVE-2025-27821 (HIGH - out-of-bounds write
+             in HDFS native client URI parser; affects 3.2.0-3.4.1, fixed in 3.4.2+). -->
+        <hadoop.version>3.4.3</hadoop.version>
         <avro.version>1.12.0</avro.version>
         <slf4j.version>1.7.36</slf4j.version>
         <parquet.version>1.15.2</parquet.version>
