@@ -696,6 +696,20 @@
                     <groupId>io.netty</groupId>
                     <artifactId>netty</artifactId>
                 </exclusion>
+                <!-- Security: Exclude YARN modules that bundle Bootstrap/jQuery/DataTables/jQuery UI
+                     as web UI resources inside hadoop-yarn-common.jar (webapps/static/ directory).
+                     Secor has zero YARN or MapReduce job-submission code; these modules are not used
+                     at runtime and only inflate the dependency surface. MapReduce client-core's own
+                     classes (Job, TaskAttemptContext, FileOutputFormat) used by Parquet do not
+                     depend on YARN at runtime. -->
+                <exclusion>
+                    <groupId>org.apache.hadoop</groupId>
+                    <artifactId>hadoop-yarn-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.hadoop</groupId>
+                    <artifactId>hadoop-yarn-common</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -1410,7 +1424,13 @@
                 <kafka.properties>kafka-4.0.0</kafka.properties>
             </properties>
             <activation>
-                <activeByDefault>true</activeByDefault>
+                <!-- File-based activation (instead of activeByDefault) ensures this profile
+                     stays active even when other profiles are conditionally activated (e.g.,
+                     the windows-skip-protoc OS profile). activeByDefault is suppressed by
+                     Maven whenever any other profile activates. -->
+                <file>
+                    <exists>pom.xml</exists>
+                </file>
             </activation>
             <dependencyManagement>
                 <dependencies>
@@ -1462,6 +1482,39 @@
                     </exclusions>
                 </dependency>
             </dependencies>
+        </profile>
+        <!-- On Windows, protoc-jar-maven-plugin cannot download a protoc binary
+             (network blocked, no bundled Windows x86_64 binary for protoc 3.21.12).
+             This profile auto-activates on Windows to skip the test-source generation
+             and test compilation so that `mvn clean install -DskipTests` succeeds.
+             CI runs on Linux (corretto11) and is unaffected. -->
+        <profile>
+            <id>windows-skip-protoc</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <!-- Skip test compilation so missing generated proto sources don't break the build -->
+                <maven.test.skip>true</maven.test.skip>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.os72</groupId>
+                        <artifactId>protoc-jar-maven-plugin</artifactId>
+                        <version>3.11.4</version>
+                        <executions>
+                            <execution>
+                                <id>protobuf-test-sources</id>
+                                <!-- Disable this execution on Windows -->
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 </project>
