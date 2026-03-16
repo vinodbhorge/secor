@@ -53,7 +53,8 @@
         <!-- Security: Upgraded 3.3.6 → 3.4.3 to fix CVE-2025-27821 (HIGH - out-of-bounds write
              in HDFS native client URI parser; affects 3.2.0-3.4.1, fixed in 3.4.2+). -->
         <hadoop.version>3.4.3</hadoop.version>
-        <avro.version>1.12.0</avro.version>
+        <!-- Security: Upgraded 1.12.0 → 1.12.1 to fix BDSA-2026-2029 (HIGH, CVSS 9.8 - code injection via user-provided Avro schemas) -->
+        <avro.version>1.12.1</avro.version>
         <slf4j.version>1.7.36</slf4j.version>
         <parquet.version>1.15.2</parquet.version>
         <json-smart.version>2.5.2</json-smart.version>
@@ -78,7 +79,8 @@
         <powermock.version>2.0.9</powermock.version>
         <commons-io.version>2.17.0</commons-io.version>
         <kotlin.version>1.9.25</kotlin.version>
-        <nimbus-jose-jwt.version>9.37.3</nimbus-jose-jwt.version>
+        <!-- Security: Upgraded 9.37.3 → 10.8 to fix BDSA-2025-6849 (MEDIUM, CVSS 5.3 - uncontrolled recursion via deeply nested JSON) -->
+        <nimbus-jose-jwt.version>10.8</nimbus-jose-jwt.version>
         <okio.version>3.9.0</okio.version>
         <scala.version>2.11.12</scala.version>
 
@@ -440,17 +442,17 @@
                 <artifactId>msgpack-core</artifactId>
                 <version>0.9.11</version>
             </dependency>
-            <!-- Security: Pin lz4-java to 1.8.1 (fixes BDSA-2025-48498 CVSS 7.4 in 1.8.0) -->
+            <!-- Security: Pin lz4-java to 1.8.1 (precautionary; actual transitive is at.yawk.lz4 from Kafka) -->
             <dependency>
                 <groupId>org.lz4</groupId>
                 <artifactId>lz4-java</artifactId>
                 <version>1.8.1</version>
             </dependency>
-            <!-- Security: Pin at.yawk.lz4:lz4-java (pulled by kafka-clients:4.0.0) to same known-good version -->
+            <!-- Security: Pin at.yawk.lz4:lz4-java (pulled by kafka-clients:4.0.0) to 1.10.3 to fix BDSA-2025-48149 (MEDIUM, CVSS 5.9) -->
             <dependency>
                 <groupId>at.yawk.lz4</groupId>
                 <artifactId>lz4-java</artifactId>
-                <version>1.8.1</version>
+                <version>1.10.3</version>
             </dependency>
             <!-- Security: Force JUnit to safe version (MEDIUM CVE); PowerMock 2.x declares junit:4.12 transitively.
                  This BOM entry ensures Maven mediation resolves to 4.13.2 across all transitive paths. -->
@@ -495,6 +497,17 @@
             <dependency>
                 <groupId>org.scala-lang</groupId>
                 <artifactId>scala-library</artifactId>
+                <version>${scala.version}</version>
+            </dependency>
+            <!-- Security: Also pin scala-reflect and scala-compiler to 2.11.12 (fixes BD flagging of 2.11.8) -->
+            <dependency>
+                <groupId>org.scala-lang</groupId>
+                <artifactId>scala-reflect</artifactId>
+                <version>${scala.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.scala-lang</groupId>
+                <artifactId>scala-compiler</artifactId>
                 <version>${scala.version}</version>
             </dependency>
         </dependencies>
