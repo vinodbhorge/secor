@@ -1,0 +1,76 @@
+name: Build and Push to ECR
+run-name: Build and Push to ECR
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "*"
+    paths:
+      - "Dockerfile"
+      - "src/**"
+      - "pom.xml"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  build-secor-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Cache Maven packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Build with Maven
+        run: mvn clean package -DskipTests -Dmaven.javadoc.skip=true -Dlicense.skip=true -T 2C --batch-mode --no-transfer-progress
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Generate image tag
+        id: image-tag
+        run: |
+          DATE_TAG=$(date +%d%m%y)
+          if [ "${{ github.ref_name }}" = "build-enhancements" ]; then
+            IMAGE_TAG="R1_SECOR.$DATE_TAG-${{ github.run_number }}"
+          else
+            IMAGE_TAG="R1_SECOR.$DATE_TAG-${{ github.run_number }}-hotfix"
+          fi
+          echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_OUTPUT
+      - name: Build docker image and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            061051225269.dkr.ecr.us-east-1.amazonaws.com/lms_sb_secor:${{ steps.image-tag.outputs.IMAGE_TAG }}
+      - name: Create Git tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "${{ steps.image-tag.outputs.IMAGE_TAG }}" -m "Release ${{ steps.image-tag.outputs.IMAGE_TAG }}"
+          git push origin "${{ steps.image-tag.outputs.IMAGE_TAG }}"
